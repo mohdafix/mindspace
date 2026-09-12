@@ -1,0 +1,55 @@
+name: mindspace
+description: "AI-powered personal task and memory management"
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.6.1
+
+  # Firebase
+  firebase_core: ^4.13.0
+  firebase_auth: ^6.5.7
+  cloud_firestore: ^6.8.0
+  firebase_storage: ^13.4.6
+
+  # Navigation
+  go_router: ^17.4.0
+
+  # Storage & Preferences
+  shared_preferences: ^2.5.5
+
+  # Utilities
+  intl: ^0.20.3
+  uuid: ^4.6.0
+  http: ^1.6.0
+
+  # Media
+  image_picker: ^1.2.3
+  cached_network_image: ^3.4.1
+
+  # Calendar
+  table_calendar: ^3.1.2
+
+  # Notifications
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.0
+  flutter_timezone: ^3.0.0
+
+  # Icons
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

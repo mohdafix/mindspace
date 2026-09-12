@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "707232007764",
+    "project_id": "mindspace-9974f",
+    "storage_bucket": "mindspace-9974f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:707232007764:android:6250ac6748f19a9164cfc1",
+        "android_client_info": {
+          "package_name": "com.mindspace.mindspace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATfduUhZi1oWkur8HOO_5oXIYne_nevRg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
