@@ -47,6 +47,10 @@ class TaskRepository {
       if (task.quoteStatus == QuoteStatus.none) 'quote_status',
       if (task.repeat == RepeatRule.none) 'repeat',
       if (task.status != TaskStatus.completed) 'completed_at',
+      if (task.scheduledDate == null) 'scheduled_date',
+      if (task.startTime == null) 'start_time',
+      if (task.manualQuadrant == null) 'manual_quadrant',
+      if (task.manualQuadrant == null) 'eisenhower_quadrant',
     ];
     final payload = <String, dynamic>{
       for (final k in keysToClear) k: FieldValue.delete(),

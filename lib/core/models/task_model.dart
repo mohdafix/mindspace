@@ -5,6 +5,19 @@ enum TaskPriority { low, medium, high, urgent }
 enum TaskType { task, followUp, call, message, purchase, payment, appointment, personal, work }
 enum QuoteStatus { none, draft, sent, followUp, won, lost }
 enum RepeatRule { none, daily, weekly, monthly }
+enum EisenhowerQuadrant { doFirst, schedule, delegate, eliminate }
+
+extension EisenhowerQuadrantExtension on EisenhowerQuadrant {
+  String toFirestoreString() => name;
+
+  static EisenhowerQuadrant? fromFirestoreString(String? str) {
+    if (str == null) return null;
+    return EisenhowerQuadrant.values.firstWhere(
+      (e) => e.name == str,
+      orElse: () => EisenhowerQuadrant.doFirst,
+    );
+  }
+}
 
 extension RepeatRuleExtension on RepeatRule {
   String toFirestoreString() => name;
@@ -109,6 +122,30 @@ extension QuoteStatusExtension on QuoteStatus {
   }
 }
 
+enum WorkStage { none, claim, voQuotation, pendingSignOff, approved }
+
+extension WorkStageExtension on WorkStage {
+  String toFirestoreString() {
+    switch (this) {
+      case WorkStage.none: return 'none';
+      case WorkStage.claim: return 'claim';
+      case WorkStage.voQuotation: return 'vo_quotation';
+      case WorkStage.pendingSignOff: return 'pending_sign_off';
+      case WorkStage.approved: return 'approved';
+    }
+  }
+
+  static WorkStage fromFirestoreString(String str) {
+    switch (str) {
+      case 'claim': return WorkStage.claim;
+      case 'vo_quotation': return WorkStage.voQuotation;
+      case 'pending_sign_off': return WorkStage.pendingSignOff;
+      case 'approved': return WorkStage.approved;
+      default: return WorkStage.none;
+    }
+  }
+}
+
 class Task {
   final String id;
   final String title;
@@ -121,6 +158,7 @@ class Task {
   final DateTime? dueDate;
   final DateTime? reminderDate;
   final int? estimatedMinutes;
+  final int elapsedMinutes;
   final String? waitingFor;
   final String? parentTaskId;
   final String? source; // 'manual', 'capture', 'ai'
@@ -134,19 +172,28 @@ class Task {
   final String? clientName;
   final double? amount;
   final RepeatRule repeat;
+  final WorkStage workStage;
+  final DateTime? scheduledDate;
+  final DateTime? startTime;
+  final EisenhowerQuadrant? manualQuadrant;
+  final String? trackerId;
+  final String? entryId;
 
   const Task({
     required this.id,
     required this.title,
     this.description,
-    this.status = TaskStatus.inbox,
+    this.status = TaskStatus.todo,
     this.priority = TaskPriority.medium,
     this.type = TaskType.task,
     this.projectId,
     this.contactId,
     this.dueDate,
+    this.scheduledDate,
+    this.startTime,
     this.reminderDate,
     this.estimatedMinutes,
+    this.elapsedMinutes = 0,
     this.waitingFor,
     this.parentTaskId,
     this.source,
@@ -160,7 +207,28 @@ class Task {
     this.clientName,
     this.amount,
     this.repeat = RepeatRule.none,
+    this.workStage = WorkStage.none,
+    this.manualQuadrant,
+    this.trackerId,
+    this.entryId,
   });
+
+  EisenhowerQuadrant? get effectiveQuadrant {
+    if (manualQuadrant != null) return manualQuadrant;
+    
+    // Only derive if we have strong signals
+    final bool isImportant = (priority == TaskPriority.high || priority == TaskPriority.urgent);
+    final bool isUrgent = priority == TaskPriority.urgent || 
+                          (dueDate != null && !dueDate!.isAfter(DateTime.now().add(const Duration(days: 2))));
+
+    // If it's a default task (medium priority, no due date), leave it uncategorized
+    if (!isImportant && !isUrgent && priority == TaskPriority.medium && dueDate == null) return null;
+
+    if (isUrgent && isImportant) return EisenhowerQuadrant.doFirst;
+    if (!isUrgent && isImportant) return EisenhowerQuadrant.schedule;
+    if (isUrgent && !isImportant) return EisenhowerQuadrant.delegate;
+    return EisenhowerQuadrant.eliminate;
+  }
 
   Task copyWith({
     String? id,
@@ -172,8 +240,11 @@ class Task {
     String? projectId,
     String? contactId,
     DateTime? dueDate,
+    DateTime? scheduledDate,
+    DateTime? startTime,
     DateTime? reminderDate,
     int? estimatedMinutes,
+    int? elapsedMinutes,
     String? waitingFor,
     String? parentTaskId,
     String? source,
@@ -187,6 +258,11 @@ class Task {
     String? clientName,
     double? amount,
     RepeatRule? repeat,
+    WorkStage? workStage,
+    EisenhowerQuadrant? manualQuadrant,
+    bool clearManualQuadrant = false,
+    String? trackerId,
+    String? entryId,
   }) {
     return Task(
       id: id ?? this.id,
@@ -198,8 +274,11 @@ class Task {
       projectId: projectId ?? this.projectId,
       contactId: contactId ?? this.contactId,
       dueDate: dueDate ?? this.dueDate,
+      scheduledDate: scheduledDate ?? this.scheduledDate,
+      startTime: startTime ?? this.startTime,
       reminderDate: reminderDate ?? this.reminderDate,
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
+      elapsedMinutes: elapsedMinutes ?? this.elapsedMinutes,
       waitingFor: waitingFor ?? this.waitingFor,
       parentTaskId: parentTaskId ?? this.parentTaskId,
       source: source ?? this.source,
@@ -213,6 +292,10 @@ class Task {
       clientName: clientName ?? this.clientName,
       amount: amount ?? this.amount,
       repeat: repeat ?? this.repeat,
+      workStage: workStage ?? this.workStage,
+      manualQuadrant: clearManualQuadrant ? null : (manualQuadrant ?? this.manualQuadrant),
+      trackerId: trackerId ?? this.trackerId,
+      entryId: entryId ?? this.entryId,
     );
   }
 
@@ -226,8 +309,11 @@ class Task {
       if (projectId != null) 'project_id': projectId,
       if (contactId != null) 'contact_id': contactId,
       if (dueDate != null) 'due_date': Timestamp.fromDate(dueDate!),
+      if (scheduledDate != null) 'scheduled_date': Timestamp.fromDate(scheduledDate!),
+      if (startTime != null) 'start_time': Timestamp.fromDate(startTime!),
       if (reminderDate != null) 'reminder_date': Timestamp.fromDate(reminderDate!),
       if (estimatedMinutes != null) 'estimated_minutes': estimatedMinutes,
+      'elapsed_minutes': elapsedMinutes,
       if (waitingFor != null) 'waiting_for': waitingFor,
       if (parentTaskId != null) 'parent_task_id': parentTaskId,
       if (source != null) 'source': source,
@@ -241,6 +327,12 @@ class Task {
       if (clientName != null && clientName!.isNotEmpty) 'client_name': clientName,
       if (amount != null) 'amount': amount,
       if (repeat != RepeatRule.none) 'repeat': repeat.toFirestoreString(),
+      if (workStage != WorkStage.none) 'work_stage': workStage.toFirestoreString(),
+      if (manualQuadrant != null) 'manual_quadrant': manualQuadrant!.toFirestoreString(),
+      // Keep old key for a while so older apps don't break
+      if (manualQuadrant != null) 'eisenhower_quadrant': manualQuadrant!.toFirestoreString(),
+      if (trackerId != null) 'tracker_id': trackerId,
+      if (entryId != null) 'entry_id': entryId,
     };
   }
 
@@ -261,8 +353,11 @@ class Task {
       projectId: data['project_id'] as String?,
       contactId: data['contact_id'] as String?,
       dueDate: (data['due_date'] as Timestamp?)?.toDate(),
+      scheduledDate: (data['scheduled_date'] as Timestamp?)?.toDate(),
+      startTime: (data['start_time'] as Timestamp?)?.toDate(),
       reminderDate: (data['reminder_date'] as Timestamp?)?.toDate(),
       estimatedMinutes: data['estimated_minutes'] as int?,
+      elapsedMinutes: data['elapsed_minutes'] as int? ?? 0,
       waitingFor: data['waiting_for'] as String?,
       parentTaskId: data['parent_task_id'] as String?,
       source: data['source'] as String?,
@@ -280,6 +375,16 @@ class Task {
       repeat: data['repeat'] != null
           ? RepeatRuleExtension.fromFirestoreString(data['repeat'] as String)
           : RepeatRule.none,
+      workStage: data['work_stage'] != null
+          ? WorkStageExtension.fromFirestoreString(data['work_stage'] as String)
+          : WorkStage.none,
+      manualQuadrant: data['manual_quadrant'] != null
+          ? EisenhowerQuadrantExtension.fromFirestoreString(data['manual_quadrant'] as String)
+          : data['eisenhower_quadrant'] != null
+              ? EisenhowerQuadrantExtension.fromFirestoreString(data['eisenhower_quadrant'] as String)
+              : null,
+      trackerId: data['tracker_id'] as String?,
+      entryId: data['entry_id'] as String?,
     );
   }
 

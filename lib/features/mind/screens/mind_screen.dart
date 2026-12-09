@@ -23,30 +23,30 @@ class MindScreen extends ConsumerWidget {
       );
     }
 
+    final theme = Theme.of(context);
+    
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0F),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Mind Base',
-                    style: TextStyle(
-                      fontSize: 28,
+                    style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                   Text(
                     'Your remembered information',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.white70,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -63,7 +63,7 @@ class MindScreen extends ConsumerWidget {
                   MindCategoryCard(
                     title: 'Projects',
                     icon: Icons.folder,
-                    color: const Color(0xFF9D4EDD),
+                    color: Colors.purpleAccent,
                     count: count('project'),
                     onTap: () => openCategory('project', 'Projects'),
                   ),

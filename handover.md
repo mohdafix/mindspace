@@ -181,12 +181,13 @@ abstract class AiService {
 - `buildMindContext(Ref)` → list of strings (memories "title: content" + active tasks "title (due …)").
 - Exposed as `mindContextProvider`; call sites use `ref.read(mindContextProvider)` (chat, capture bars, planner). **Do not call `buildMindContext(WidgetRef)`** (type error; see §9). New AI call sites should consume this provider.
 
-## 8. Home dashboard — reorderable sections
+## 8. Home dashboard — focus-first layout + reorderable sections
 
-- `models/home_section.dart`: enum `HomeSection { mindStatus, stats, todayThree, bills, planner, followUps }` with `label`, `icon`, `defaultOrder` (= enum order). **Adding a new enum value auto-appears** via `resolveSectionOrder` in `home_layout_provider.dart` (appends unknowns/undefaulted to the end for existing users).
+- **Layout** (`home_screen.dart`): Greeting → pinned **Focus** card (most urgent tasks due today/overdue) → pinned **AI Planner** → a single collapsible **"Everything else"** (Mind status, Stats, Bills, Follow-ups) → capture bar. The two pinned sections are `HomeSection.todayThree` (label "Focus") and `HomeSection.planner`.
+- `models/home_section.dart`: enum `HomeSection { todayThree, planner, mindStatus, stats, bills, followUps }` with `label`, `icon`, `defaultOrder` (= enum order = focus-first). **Adding a new enum value auto-appears** inside "Everything else" via `resolveSectionOrder` in `home_layout_provider.dart` (appends unknowns to saved orders).
 - Persistence: `home_layout_repository.dart` ↔ `settings/home` doc → `home_section_order` (names[]).
-- `home_customize_screen.dart`: ReorderableListView, Save → `HomeLayoutController.saveOrder`.
-- `home_screen.dart._sectionSlivers(context, ref, theme, homeData, todayThree, followUpItems, order)` — add a new `case HomeSection.x:` there for a new section.
+- `home_customize_screen.dart`: ReorderableListView, Save → `HomeLayoutController.saveOrder`. Order controls the sequence of sections *inside* "Everything else" (pinned sections always render top).
+- Section renderers: `_everythingElse(...)` + `_sectionContent(...)` in `home_screen.dart` (switch per `HomeSection`). Add a new `case HomeSection.x:` there for a new section inside the group.
 - `home_provider.dart`: `HomeData.fromTasks` (counts/aggregates), `todayThreeProvider` (top-3 overdue-or-today by priority), `upcomingBillsProvider` (active Payment tasks, soonest first), `homeDataProvider`.
 - `BillsSection` (`home/widgets/bills_card.dart`): marks paid via `completeTask` (rolls monthly forward), snackbar "Paid — next …", outstanding total uses thousands-separated `R` formatting.
 
@@ -224,7 +225,7 @@ Add your `google-services.json` (Firebase Android app) before building. First ru
 
 | Want to add | Touch |
 |---|---|
-| New home section | `home_section.dart` (+`icon`), `home_screen.dart._sectionSlivers`, widget under `features/home/widgets/` |
+| New home section | `home_section.dart` (+`icon`), `home_screen.dart` `_sectionContent` (renders inside "Everything else"), widget under `features/home/widgets/` |
 | New top-level tab | `app_router.dart` (new `StatefulShellBranch`), `main_layout.dart` (destination), new `features/*` folder |
 | New AI capability | extend `AiService` + `OpenRouterService` + `MockAiService` + prompt parts; expose via a provider + screen |
 | New task type/field | `task_model.dart` enum + `toFirestore`/`fromFirestore` + `TaskRepository.updateTask` clears + any UI that lists/creates/edit |

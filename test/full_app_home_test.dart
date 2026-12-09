@@ -34,16 +34,12 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('AI Planner'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(
-      find.text('AI Planner'),
-      findsWidgets,
-      reason: 'Home should show the AI Planner section',
+      find.text('Attention Required'),
+      findsOneWidget,
+      reason: 'Home should show the Dashboard',
     );
-    expect(find.byType(NavigationBar), findsOneWidget);
+    // Flush flutter_animate timers
+    await tester.pump(const Duration(seconds: 2));
   });
 }

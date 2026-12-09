@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mindspace/core/services/ai_service.dart';
 import 'package:mindspace/features/capture/providers/capture_provider.dart';
 import 'package:mindspace/features/capture/providers/mind_context_provider.dart';
 import 'package:mindspace/features/capture/screens/ai_result_screen.dart';
-import 'package:mindspace/features/capture/screens/capture_sheet.dart';
 
 class CaptureBar extends ConsumerStatefulWidget {
   const CaptureBar({super.key});
@@ -64,9 +62,9 @@ class _CaptureBarState extends ConsumerState<CaptureBar> {
     
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A24),
+        color: theme.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.colorScheme.outlineVariant.withOpacity(0.2)),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.2)),
       ),
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -86,10 +84,10 @@ class _CaptureBarState extends ConsumerState<CaptureBar> {
             controller: _textController,
             maxLines: 4,
             minLines: 1,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
+            style: TextStyle(color: theme.colorScheme.onSurface),
+            decoration: InputDecoration(
               hintText: 'What\'s on your mind?',
-              hintStyle: TextStyle(color: Colors.white54),
+              hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               border: InputBorder.none,
               isDense: true,
             ),
@@ -97,57 +95,37 @@ class _CaptureBarState extends ConsumerState<CaptureBar> {
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(Icons.compress_outlined, size: 14, color: Colors.white38),
+              Icon(Icons.compress_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
               const SizedBox(width: 6),
-              const Text(
+              Text(
                 'Concise',
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12),
               ),
               const Spacer(),
               Switch(
                 value: _concise,
                 onChanged: (v) => setState(() => _concise = v),
-                activeThumbColor: const Color(0xFF9D4EDD),
-                activeTrackColor: const Color(0xFF9D4EDD).withValues(alpha: 0.4),
+                activeThumbColor: theme.colorScheme.primary,
+                activeTrackColor: theme.colorScheme.primary.withValues(alpha: 0.4),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ],
           ),
           const SizedBox(height: 12),
-Row(
+          Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.chat_bubble_outline, color: Color(0xFF9D4EDD)),
-                        onPressed: () => context.push('/chat'),
-                        tooltip: 'Ask your Mind',
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.camera_alt_outlined, color: theme.colorScheme.primary),
-                        onPressed: () => CaptureSheet.show(context, initialMode: CaptureMode.image),
-                        tooltip: 'Add Image',
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.mic_none, color: Colors.white54),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Voice capture coming soon')));
-                        },
-                        tooltip: 'Voice Memo',
-                      ),
-                    ],
-                  ),
+                  const Spacer(),
               ElevatedButton(
                 onPressed: _isAnalyzing ? null : _analyzeText,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF9D4EDD),
-                  foregroundColor: Colors.white,
+                  backgroundColor: theme.colorScheme.primary,
+                  foregroundColor: theme.colorScheme.onPrimary,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
                 child: _isAnalyzing 
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.onPrimary))
                   : const Text('Analyze', style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ],
@@ -185,27 +163,28 @@ class _PresetChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF9D4EDD).withValues(alpha: 0.18) : const Color(0xFF1A1A24),
+          color: isSelected ? theme.colorScheme.primary.withValues(alpha: 0.18) : theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF9D4EDD) : Colors.white24,
+            color: isSelected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_icon, size: 14, color: isSelected ? const Color(0xFF9D4EDD) : Colors.white54),
+            Icon(_icon, size: 14, color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
             const SizedBox(width: 4),
             Text(
               _label,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white70,
+                color: isSelected ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),

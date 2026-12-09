@@ -11,26 +11,24 @@ class MoreScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Assuming authUserProvider exists and returns a user with email
-    // Fallback to anonymous if not present
     final user = ref.watch(authStateProvider).valueOrNull;
     final email = user?.email ?? 'Anonymous User';
+    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0F),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 24, 16, 16),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
                 child: Text(
                   'More',
-                  style: TextStyle(
-                    fontSize: 28,
+                  style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -38,15 +36,15 @@ class MoreScreen extends ConsumerWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF12121A),
+                  color: theme.colorScheme.surfaceContainer,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
                   children: [
                     CircleAvatar(
-                      backgroundColor: const Color(0xFF9D4EDD).withOpacity(0.2),
+                      backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.2),
                       radius: 24,
-                      child: const Icon(Icons.person, color: Color(0xFF9D4EDD)),
+                      child: Icon(Icons.person, color: theme.colorScheme.primary),
                     ),
                     const SizedBox(width: 16),
                     Column(
@@ -54,18 +52,16 @@ class MoreScreen extends ConsumerWidget {
                       children: [
                         Text(
                           email,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: theme.colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Free Plan',
-                          style: TextStyle(
-                            color: Colors.white54,
-                            fontSize: 13,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -74,13 +70,12 @@ class MoreScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Text(
                   'SETTINGS',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 12,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
                   ),
@@ -133,7 +128,7 @@ class MoreScreen extends ConsumerWidget {
                     context: context,
                     applicationName: 'Mindspace',
                     applicationVersion: '0.1.0',
-                    applicationIcon: const Icon(Icons.auto_awesome, color: Color(0xFF9D4EDD), size: 48),
+                    applicationIcon: Icon(Icons.auto_awesome, color: theme.colorScheme.primary, size: 48),
                     children: [
                       const Text('The intelligent workspace for your mind.'),
                     ],
@@ -141,13 +136,12 @@ class MoreScreen extends ConsumerWidget {
                 },
               ),
               const SizedBox(height: 24),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Text(
                   'ACCOUNT',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 12,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
                   ),
@@ -156,8 +150,8 @@ class MoreScreen extends ConsumerWidget {
               _SettingsRow(
                 icon: Icons.logout,
                 title: 'Sign Out',
-                titleColor: Colors.redAccent,
-                iconColor: Colors.redAccent,
+                titleColor: theme.colorScheme.error,
+                iconColor: theme.colorScheme.error,
                 showChevron: false,
                 onTap: () => _showSignOutDialog(context, ref),
               ),
@@ -172,21 +166,22 @@ class MoreScreen extends ConsumerWidget {
   void _showThemeDialog(BuildContext context, WidgetRef ref) {
     final mode = ref.read(themeModeProvider);
     final color = ref.read(themeColorProvider);
+    final theme = Theme.of(context);
 
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF12121A),
-          title: const Text('Theme', style: TextStyle(color: Colors.white)),
+          backgroundColor: theme.colorScheme.surface,
+          title: Text('Theme', style: TextStyle(color: theme.colorScheme.onSurface)),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'MODE',
-                  style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.2),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -200,20 +195,20 @@ class MoreScreen extends ConsumerWidget {
                         ref.read(themeModeProvider.notifier).setThemeMode(m);
                         setDialogState(() {});
                       },
-                      selectedColor: const Color(0xFF9D4EDD),
-                      backgroundColor: const Color(0xFF0A0A0F),
+                      selectedColor: theme.colorScheme.primary,
+                      backgroundColor: theme.colorScheme.surface,
                       labelStyle: TextStyle(
-                        color: mode == m ? Colors.white : Colors.white70,
+                        color: mode == m ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
                         fontSize: 12,
                       ),
-                      side: const BorderSide(color: Colors.white12),
+                      side: BorderSide(color: theme.colorScheme.outlineVariant),
                     );
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'ACCENT COLOR',
-                  style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.2),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -234,11 +229,11 @@ class MoreScreen extends ConsumerWidget {
                           color: _accentColor(c),
                           shape: BoxShape.circle,
                           border: isSelected
-                              ? Border.all(color: Colors.white, width: 3)
-                              : Border.all(color: Colors.white24),
+                              ? Border.all(color: theme.colorScheme.onSurface, width: 3)
+                              : Border.all(color: theme.colorScheme.outlineVariant),
                         ),
                         child: isSelected
-                            ? const Icon(Icons.check, color: Colors.white, size: 20)
+                            ? Icon(Icons.check, color: theme.colorScheme.surface, size: 20)
                             : null,
                       ),
                     );
@@ -250,7 +245,7 @@ class MoreScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Done', style: TextStyle(color: Color(0xFF9D4EDD))),
+              child: Text('Done', style: TextStyle(color: theme.colorScheme.primary)),
             ),
           ],
         ),
@@ -269,18 +264,19 @@ class MoreScreen extends ConsumerWidget {
   }
 
   void _showProviderDialog(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF12121A),
-        title: const Text('AI Provider', style: TextStyle(color: Colors.white)),
+        backgroundColor: theme.colorScheme.surface,
+        title: Text('AI Provider', style: TextStyle(color: theme.colorScheme.onSurface)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.route, color: Color(0xFF9D4EDD)),
-              title: const Text('OpenRouter', style: TextStyle(color: Colors.white)),
-              subtitle: const Text('Use an OpenRouter key (many models)', style: TextStyle(color: Colors.white54)),
+              leading: Icon(Icons.route, color: theme.colorScheme.primary),
+              title: Text('OpenRouter', style: TextStyle(color: theme.colorScheme.onSurface)),
+              subtitle: Text('Use an OpenRouter key (many models)', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
               onTap: () {
                 ref.read(sharedPreferencesProvider).setString('ai_base_url', 'https://openrouter.ai/api/v1');
                 ref.read(aiBaseUrlProvider.notifier).state = 'https://openrouter.ai/api/v1';
@@ -288,9 +284,9 @@ class MoreScreen extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.auto_awesome, color: Color(0xFF9D4EDD)),
-              title: const Text('OpenAI', style: TextStyle(color: Colors.white)),
-              subtitle: const Text('Use a native OpenAI API key', style: TextStyle(color: Colors.white54)),
+              leading: Icon(Icons.auto_awesome, color: theme.colorScheme.primary),
+              title: Text('OpenAI', style: TextStyle(color: theme.colorScheme.onSurface)),
+              subtitle: Text('Use a native OpenAI API key', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
               onTap: () {
                 ref.read(sharedPreferencesProvider).setString('ai_base_url', 'https://api.openai.com/v1');
                 ref.read(aiBaseUrlProvider.notifier).state = 'https://api.openai.com/v1';
@@ -302,7 +298,7 @@ class MoreScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text('Cancel', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
           ),
         ],
       ),
@@ -311,25 +307,26 @@ class MoreScreen extends ConsumerWidget {
 
   void _showApiKeyDialog(BuildContext context, WidgetRef ref) {
     final controller = TextEditingController(text: ref.read(openRouterKeyProvider) ?? '');
+    final theme = Theme.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF12121A),
-        title: const Text('OpenRouter API Key', style: TextStyle(color: Colors.white)),
+        backgroundColor: theme.colorScheme.surface,
+        title: Text('OpenRouter API Key', style: TextStyle(color: theme.colorScheme.onSurface)),
         content: TextField(
           controller: controller,
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
+          style: TextStyle(color: theme.colorScheme.onSurface),
+          decoration: InputDecoration(
             hintText: 'sk-or-v1-...',
-            hintStyle: TextStyle(color: Colors.white54),
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF9D4EDD))),
+            hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: theme.colorScheme.outlineVariant)),
+            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: theme.colorScheme.primary)),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text('Cancel', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
           ),
           TextButton(
             onPressed: () {
@@ -338,7 +335,7 @@ class MoreScreen extends ConsumerWidget {
               ref.read(openRouterKeyProvider.notifier).state = key;
               Navigator.pop(context);
             },
-            child: const Text('Save', style: TextStyle(color: Color(0xFF9D4EDD))),
+            child: Text('Save', style: TextStyle(color: theme.colorScheme.primary)),
           ),
         ],
       ),
@@ -347,25 +344,26 @@ class MoreScreen extends ConsumerWidget {
 
   void _showModelDialog(BuildContext context, WidgetRef ref) {
     final controller = TextEditingController(text: ref.read(openRouterModelProvider));
+    final theme = Theme.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF12121A),
-        title: const Text('OpenRouter Model', style: TextStyle(color: Colors.white)),
+        backgroundColor: theme.colorScheme.surface,
+        title: Text('OpenRouter Model', style: TextStyle(color: theme.colorScheme.onSurface)),
         content: TextField(
           controller: controller,
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
+          style: TextStyle(color: theme.colorScheme.onSurface),
+          decoration: InputDecoration(
             hintText: 'e.g., google/gemini-2.5-flash:free',
-            hintStyle: TextStyle(color: Colors.white54),
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF9D4EDD))),
+            hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: theme.colorScheme.outlineVariant)),
+            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: theme.colorScheme.primary)),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text('Cancel', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
           ),
           TextButton(
             onPressed: () {
@@ -376,7 +374,7 @@ class MoreScreen extends ConsumerWidget {
               }
               Navigator.pop(context);
             },
-            child: const Text('Save', style: TextStyle(color: Color(0xFF9D4EDD))),
+            child: Text('Save', style: TextStyle(color: theme.colorScheme.primary)),
           ),
         ],
       ),
@@ -384,23 +382,24 @@ class MoreScreen extends ConsumerWidget {
   }
 
   void _showSignOutDialog(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF12121A),
-        title: const Text('Sign Out', style: TextStyle(color: Colors.white)),
-        content: const Text('Are you sure you want to sign out?', style: TextStyle(color: Colors.white70)),
+        backgroundColor: theme.colorScheme.surface,
+        title: Text('Sign Out', style: TextStyle(color: theme.colorScheme.onSurface)),
+        content: Text('Are you sure you want to sign out?', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text('Cancel', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
           ),
           TextButton(
             onPressed: () {
               ref.read(authServiceProvider).signOut();
               Navigator.pop(context);
             },
-            child: const Text('Sign Out', style: TextStyle(color: Colors.redAccent)),
+            child: Text('Sign Out', style: TextStyle(color: theme.colorScheme.error)),
           ),
         ],
       ),
@@ -429,13 +428,14 @@ class _SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF12121A),
+          color: theme.colorScheme.surfaceContainer,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -443,10 +443,10 @@ class _SettingsRow extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: (iconColor ?? Colors.white).withOpacity(0.1),
+                color: (iconColor ?? theme.colorScheme.onSurface).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: iconColor ?? Colors.white70, size: 20),
+              child: Icon(icon, color: iconColor ?? theme.colorScheme.onSurfaceVariant, size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -455,9 +455,8 @@ class _SettingsRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      color: titleColor ?? Colors.white,
-                      fontSize: 16,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: titleColor ?? theme.colorScheme.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -465,9 +464,8 @@ class _SettingsRow extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       subtitle!,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 13,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -475,7 +473,7 @@ class _SettingsRow extends StatelessWidget {
               ),
             ),
             if (showChevron)
-              const Icon(Icons.chevron_right, color: Colors.white38),
+              Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
           ],
         ),
       ),

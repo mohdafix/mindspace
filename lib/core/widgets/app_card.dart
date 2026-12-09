@@ -6,6 +6,7 @@ class AppCard extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
   final Color? borderColor;
+  final Color? color;
   final EdgeInsetsGeometry? margin;
   final EdgeInsetsGeometry? padding;
 
@@ -14,6 +15,7 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.onTap,
     this.borderColor,
+    this.color,
     this.margin,
     this.padding,
   });
@@ -21,7 +23,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cardColor = theme.cardTheme.color ?? theme.colorScheme.surfaceContainerLow;
+    final cardColor = color ?? theme.cardTheme.color ?? theme.colorScheme.surfaceContainerLow;
     
     return GestureDetector(
       onTap: onTap,

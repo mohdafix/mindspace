@@ -11,8 +11,15 @@ import 'package:mindspace/features/tasks/providers/task_provider.dart';
 
 class CreateTaskScreen extends ConsumerStatefulWidget {
   final Task? task;
+  final String? initialProjectId;
+  final String? initialProjectName;
 
-  const CreateTaskScreen({super.key, this.task});
+  const CreateTaskScreen({
+    super.key, 
+    this.task,
+    this.initialProjectId,
+    this.initialProjectName,
+  });
 
   bool get isEditing => task != null;
 
@@ -32,6 +39,8 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
   QuoteStatus _quoteStatus = QuoteStatus.none;
   RepeatRule _repeat = RepeatRule.none;
   DateTime? _dueDate;
+  DateTime? _scheduledDate;
+  DateTime? _startTime;
   TimeOfDay _reminderTime = const TimeOfDay(hour: 9, minute: 0);
   bool _remindMe = true;
   String? _projectId;
@@ -43,25 +52,28 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
   @override
   void initState() {
     super.initState();
-    final task = widget.task;
-    if (task != null) {
-      _titleController.text = task.title;
-      _descController.text = task.description ?? '';
-      _clientController.text = task.clientName ?? '';
-      _amountController.text = task.amount?.toStringAsFixed(2) ?? '';
-      _priority = task.priority;
-      _status = task.status;
-      _quoteStatus = task.quoteStatus;
-      _repeat = task.repeat;
-      _dueDate = task.dueDate;
-      if (task.reminderDate != null) {
+    if (widget.task != null) {
+      final t = widget.task!;
+      _titleController.text = t.title;
+      _descController.text = t.description ?? '';
+      _clientController.text = t.clientName ?? '';
+      _amountController.text = t.amount?.toString() ?? '';
+      _priority = t.priority;
+      _status = t.status;
+      _repeat = t.repeat;
+      _quoteStatus = t.quoteStatus;
+      _dueDate = t.dueDate;
+      _scheduledDate = t.scheduledDate;
+      _startTime = t.startTime;
+      if (t.reminderDate != null) {
         _remindMe = true;
-        _reminderTime = TimeOfDay.fromDateTime(task.reminderDate!);
+        _reminderTime = TimeOfDay.fromDateTime(t.reminderDate!);
       }
-      _projectId = task.projectId;
-      if (task.projectId == null && task.tags.isNotEmpty) {
-        _projectName = task.tags.first;
-      }
+      _projectId = t.projectId ?? widget.initialProjectId;
+      _projectName = t.tags.isNotEmpty ? t.tags.first : widget.initialProjectName;
+    } else {
+      _projectId = widget.initialProjectId;
+      _projectName = widget.initialProjectName;
     }
   }
 
@@ -166,6 +178,8 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
         projectId: _projectId,
         tags: _projectName == null ? const <String>[] : <String>[_projectName!],
         dueDate: _dueDate,
+        scheduledDate: _scheduledDate,
+        startTime: _startTime,
         reminderDate: reminderDate,
         quoteStatus: _quoteStatus,
         clientName: _clientController.text.isEmpty ? null : _clientController.text.trim(),
@@ -405,6 +419,97 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
                 ),
               ],
               const SizedBox(height: 16),
+              // Scheduled Date Picker
+              InkWell(
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _scheduledDate ?? DateTime.now(),
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime(2030),
+                  );
+                  if (picked != null) {
+                    setState(() => _scheduledDate = picked);
+                  }
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF12121A),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.schedule, color: Colors.white54, size: 20),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Scheduled Date (for Planner)', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                          Text(
+                            _scheduledDate == null
+                                ? 'Not scheduled'
+                                : '${_scheduledDate!.year}-${_scheduledDate!.month.toString().padLeft(2, '0')}-${_scheduledDate!.day.toString().padLeft(2, '0')}',
+                            style: const TextStyle(color: Colors.white, fontSize: 16),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      if (_scheduledDate != null)
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.white38, size: 20),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: () => setState(() {
+                            _scheduledDate = null;
+                            _startTime = null;
+                          }),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_scheduledDate != null) ...[
+                const SizedBox(height: 8),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: _startTime != null
+                          ? TimeOfDay.fromDateTime(_startTime!)
+                          : const TimeOfDay(hour: 9, minute: 0),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        final sd = _scheduledDate!;
+                        _startTime = DateTime(sd.year, sd.month, sd.day, picked.hour, picked.minute);
+                      });
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF12121A),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.access_time, color: Colors.white54, size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                          _startTime == null
+                              ? 'Set Start Time'
+                              : 'Starts at ${TimeOfDay.fromDateTime(_startTime!).format(context)}',
+                          style: const TextStyle(color: Colors.white70, fontSize: 14),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
               DropdownButtonFormField<RepeatRule>(
                 initialValue: _repeat,
                 dropdownColor: const Color(0xFF12121A),
@@ -635,7 +740,7 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
           final name = await _promptNewProject(context);
           if (name == null || name.isEmpty) return;
           final repo = ref.read(projectRepositoryProvider);
-          final project = await repo.getOrCreateProject(userId, name);
+          final project = await repo.createProject(userId, name);
           if (project != null && mounted) {
             ref.invalidate(projectsProvider);
             setState(() {

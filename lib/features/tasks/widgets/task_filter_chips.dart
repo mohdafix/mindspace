@@ -16,8 +16,10 @@ class TaskFilterChips extends StatelessWidget {
       {'id': 'all', 'label': 'All'},
       {'id': 'today', 'label': 'Today'},
       {'id': 'upcoming', 'label': 'Upcoming'},
-      {'id': 'inbox', 'label': 'Inbox'},
-      {'id': 'bills', 'label': 'Bills'},
+      {'id': 'overdue', 'label': 'Overdue'},
+      {'id': 'follow_ups', 'label': 'Follow-Ups'},
+      {'id': 'waiting', 'label': 'Waiting For'},
+      {'id': 'scheduled', 'label': 'Scheduled'},
       {'id': 'completed', 'label': 'Completed'},
     ];
 

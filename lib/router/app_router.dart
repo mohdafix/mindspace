@@ -8,7 +8,6 @@ import 'package:mindspace/features/auth/splash_screen.dart';
 import 'package:mindspace/features/auth/login_screen.dart';
 import 'package:mindspace/features/auth/register_screen.dart';
 import 'package:mindspace/core/widgets/main_layout.dart';
-import 'package:mindspace/features/home/screens/home_screen.dart';
 import 'package:mindspace/features/tasks/screens/tasks_screen.dart';
 import 'package:mindspace/features/tasks/screens/create_task_screen.dart';
 import 'package:mindspace/features/tasks/screens/task_detail_screen.dart';
@@ -16,8 +15,15 @@ import 'package:mindspace/features/calendar/screens/calendar_screen.dart';
 import 'package:mindspace/features/mind/screens/mind_screen.dart';
 import 'package:mindspace/features/more/screens/more_screen.dart';
 import 'package:mindspace/features/planner/screens/plan_review_screen.dart';
-import 'package:mindspace/features/chat/screens/chat_screen.dart';
 import 'package:mindspace/features/home/screens/home_customize_screen.dart';
+import 'package:mindspace/features/work/screens/work_pipeline_screen.dart';
+// New OS Screens
+import 'package:mindspace/features/home/screens/dashboard_screen.dart';
+import 'package:mindspace/features/chat/screens/assistant_screen.dart';
+import 'package:mindspace/features/projects/screens/projects_screen.dart';
+import 'package:mindspace/features/projects/screens/create_project_screen.dart';
+import 'package:mindspace/features/projects/screens/project_flow_editor_screen.dart';
+import 'package:mindspace/features/projects/screens/ai_project_builder_screen.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -48,15 +54,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (_, _) => const PlanReviewScreen(),
       ),
-      GoRoute(
-        path: '/chat',
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (_, _) => const ChatScreen(),
-      ),
+
       GoRoute(
         path: '/settings/home',
         parentNavigatorKey: rootNavigatorKey,
         builder: (_, _) => const HomeCustomizeScreen(),
+      ),
+      GoRoute(
+        path: '/work-pipeline',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const WorkPipelineScreen(),
       ),
 
       // Main app with bottom navigation
@@ -64,14 +71,40 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state, navigationShell) =>
             MainLayout(navigationShell: navigationShell),
         branches: [
-          // Home
+          // 0: Home (Work Command Center)
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/home',
-              builder: (_, _) => const HomeScreen(),
+              builder: (_, _) => const DashboardScreen(),
             ),
           ]),
-          // Tasks
+          // 1: Projects
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/projects',
+              builder: (_, _) => const ProjectsScreen(),
+              routes: [
+                GoRoute(
+                  path: 'create',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (_, _) => const CreateProjectScreen(),
+                ),
+                GoRoute(
+                  path: 'ai-builder',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (_, _) => const AiProjectBuilderScreen(),
+                ),
+                GoRoute(
+                  path: ':id/flow/edit',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (_, state) => ProjectFlowEditorScreen(
+                    projectId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
+            ),
+          ]),
+          // 2: Tasks (Master Work System)
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/tasks',
@@ -99,28 +132,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ],
             ),
           ]),
-          // Calendar
+          // 3: Planner (Daily Execution View)
           StatefulShellBranch(routes: [
             GoRoute(
-              path: '/calendar',
+              path: '/planner',
               builder: (_, _) => const CalendarScreen(),
             ),
           ]),
-          // Mind
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/mind',
-              builder: (_, _) => const MindScreen(),
-            ),
-          ]),
-          // More
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/more',
-              builder: (_, _) => const MoreScreen(),
-            ),
-          ]),
         ],
+      ),
+      // Assistant Chat is modal / pushed
+      GoRoute(
+        path: '/assistant',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const AssistantScreen(),
       ),
     ],
   );

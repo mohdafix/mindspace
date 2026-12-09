@@ -1,8 +1,1 @@
-{
-  "firestore": {
-    "rules": "firestore.rules"
-  },
-  "storage": {
-    "rules": "storage.rules"
-  }
-}
+{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"functions":{"source":"functions","ignore":["node_modules/**",".git/**","firebase-debug.log","firebase-debug.*.log"]},"hosting":{"public":"build/web","ignore":["firebase.json","**/.*","**/node_modules/**"],"rewrites":[{"source":"**","destination":"/index.html"}]},"flutter":{"platforms":{"android":{"default":{"projectId":"mindspace-9974f","appId":"1:707232007764:android:6250ac6748f19a9164cfc1","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"mindspace-9974f","configurations":{"android":"1:707232007764:android:6250ac6748f19a9164cfc1","web":"1:707232007764:web:07dbe8a6c6fe567564cfc1"}}}}}}

@@ -1,26 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:mindspace/core/models/task_model.dart';
+import 'package:mindspace/core/widgets/task_card.dart';
+import 'package:mindspace/core/widgets/empty_state.dart' as empty;
 import 'package:mindspace/features/auth/auth_provider.dart';
 import 'package:mindspace/features/tasks/providers/task_provider.dart';
 import 'package:mindspace/features/tasks/widgets/task_filter_chips.dart';
 
 class TasksScreen extends ConsumerStatefulWidget {
-  const TasksScreen({super.key});
+  final String? initialFilter;
+  final bool autoFocusSearch;
+
+  const TasksScreen({
+    super.key,
+    this.initialFilter,
+    this.autoFocusSearch = false,
+  });
 
   @override
   ConsumerState<TasksScreen> createState() => _TasksScreenState();
 }
 
 class _TasksScreenState extends ConsumerState<TasksScreen> {
-  String _selectedFilter = 'all';
+  late String _selectedFilter;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  final FocusNode _searchFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedFilter = widget.initialFilter ?? 'all';
+    if (widget.autoFocusSearch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _searchFocus.requestFocus();
+      });
+    }
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -44,11 +67,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             content: Text(
               isBill
                   ? (task.repeat != RepeatRule.none
-                      ? 'Paid — next ${task.repeat.name} bill scheduled'
-                      : 'Paid: ${task.title}')
+                        ? 'Paid — next ${task.repeat.name} bill scheduled'
+                        : 'Paid: ${task.title}')
                   : task.repeat != RepeatRule.none
-                      ? 'Completed — next ${task.repeat.name} scheduled'
-                      : 'Completed: ${task.title}',
+                  ? 'Completed — next ${task.repeat.name} scheduled'
+                  : 'Completed: ${task.title}',
             ),
           ),
         );
@@ -56,9 +79,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       return true;
     } catch (e) {
       if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to complete: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to complete: $e')));
       return false;
     }
   }
@@ -82,9 +105,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       return true;
     } catch (e) {
       if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to defer: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to defer: $e')));
       return false;
     }
   }
@@ -92,31 +115,30 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   @override
   Widget build(BuildContext context) {
     final tasksAsync = ref.watch(taskListProvider);
+    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0F),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Tasks',
-                    style: TextStyle(
-                      fontSize: 28,
+                    style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                   Text(
                     'Manage your action items',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.white70,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -134,24 +156,39 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: TextField(
                 controller: _searchController,
-                onChanged: (value) => setState(() => _searchQuery = value.trim().toLowerCase()),
-                style: const TextStyle(color: Colors.white),
+                focusNode: _searchFocus,
+                onChanged: (value) =>
+                    setState(() => _searchQuery = value.trim().toLowerCase()),
+                style: TextStyle(color: theme.colorScheme.onSurface),
                 decoration: InputDecoration(
                   hintText: 'Search tasks...',
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  prefixIcon: const Icon(Icons.search, color: Colors.white38, size: 20),
+                  hintStyle: TextStyle(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: theme.colorScheme.onSurfaceVariant,
+                    size: 20,
+                  ),
                   suffixIcon: _searchQuery.isEmpty
                       ? null
                       : IconButton(
-                          icon: const Icon(Icons.clear, color: Colors.white38, size: 18),
+                          icon: Icon(
+                            Icons.clear,
+                            color: theme.colorScheme.onSurfaceVariant,
+                            size: 18,
+                          ),
                           onPressed: () {
                             _searchController.clear();
                             setState(() => _searchQuery = '');
                           },
                         ),
                   filled: true,
-                  fillColor: const Color(0xFF12121A),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  fillColor: theme.colorScheme.surfaceContainerHighest,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
@@ -163,12 +200,16 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             Expanded(
               child: tasksAsync.when(
                 data: (tasks) {
-                  final filteredTasks = _filterTasks(tasks)
-                      .where((task) => !_hiddenTaskIds.contains(task.id))
-                      .toList();
-                  
+                  final filteredTasks = _filterTasks(
+                    tasks,
+                  ).where((task) => !_hiddenTaskIds.contains(task.id)).toList();
+
                   if (filteredTasks.isEmpty) {
-                    return const _EmptyState();
+                    return const empty.EmptyState(
+                      icon: Icons.task_alt,
+                      title: 'No tasks yet',
+                      subtitle: 'Tap + to create your first task',
+                    );
                   }
 
                   return ListView.builder(
@@ -177,58 +218,100 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     itemBuilder: (context, index) {
                       final task = filteredTasks[index];
                       return Dismissible(
-                        key: ValueKey(task.id),
-                        direction: DismissDirection.horizontal,
-                        onDismissed: (_) {},
-                        confirmDismiss: (direction) async {
-                          if (direction == DismissDirection.endToStart) {
-                            return await _completeTask(task);
-                          } else {
-                            return await _deferTask(task);
-                          }
-                        },
-                        background: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF4CAF50),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          alignment: Alignment.centerLeft,
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.post_add, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text('Tomorrow', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                        secondaryBackground: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFD32F2F),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          alignment: Alignment.centerRight,
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.check, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text('Done', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                        child: _TaskCard(task: task),
-                      );
+                            key: ValueKey(task.id),
+                            direction: DismissDirection.horizontal,
+                            onDismissed: (_) {},
+                            confirmDismiss: (direction) async {
+                              if (direction == DismissDirection.endToStart) {
+                                return await _completeTask(task);
+                              } else {
+                                return await _deferTask(task);
+                              }
+                            },
+                            background: Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF4CAF50),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              alignment: Alignment.centerLeft,
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.post_add, color: Colors.white),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Tomorrow',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            secondaryBackground: Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFD32F2F),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              alignment: Alignment.centerRight,
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.check, color: Colors.white),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Done',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16.0,
+                                vertical: 6.0,
+                              ),
+                              child: TaskCard(
+                                task: task,
+                                onTap: () => context.push('/tasks/${task.id}'),
+                                onComplete: () => _completeTask(task),
+                              ),
+                            ),
+                          )
+                          .animate()
+                          .fade(
+                            duration: 400.ms,
+                            delay: (index * 50).clamp(0, 500).ms,
+                          )
+                          .slideY(
+                            begin: 0.1,
+                            duration: 400.ms,
+                            curve: Curves.easeOutQuad,
+                          );
                     },
                   );
                 },
-                loading: () => const Center(
+                loading: () => Center(
                   child: CircularProgressIndicator(
-                    color: Color(0xFF9D4EDD),
+                    color: theme.colorScheme.primary,
                   ),
                 ),
                 error: (error, stack) => Center(
@@ -245,9 +328,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 80),
         child: FloatingActionButton(
-          backgroundColor: const Color(0xFF9D4EDD),
+          backgroundColor: theme.colorScheme.primary,
           onPressed: () => context.push('/tasks/create'),
-          child: const Icon(Icons.add, color: Colors.white),
+          child: Icon(Icons.add, color: theme.colorScheme.onPrimary),
         ),
       ),
     );
@@ -270,201 +353,31 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
       if (_selectedFilter == 'all') {
         return task.status != TaskStatus.completed;
-      } else if (_selectedFilter == 'today') {
-        if (task.dueDate == null) return false;
-        final due = task.dueDate!;
-        return DateTime(due.year, due.month, due.day).isAtSameMomentAs(today);
-      } else if (_selectedFilter == 'upcoming') {
-        if (task.dueDate == null) return false;
-        final due = task.dueDate!;
-        return DateTime(due.year, due.month, due.day).isAfter(today);
-      } else if (_selectedFilter == 'inbox') {
-        return task.status == TaskStatus.inbox;
       } else if (_selectedFilter == 'completed') {
         return task.status == TaskStatus.completed;
-      } else if (_selectedFilter == 'bills') {
-        return task.type == TaskType.payment && task.status != TaskStatus.completed;
+      } else if (_selectedFilter == 'today') {
+        if (task.status == TaskStatus.completed) return false;
+        final isDueToday = task.dueDate != null && DateTime(task.dueDate!.year, task.dueDate!.month, task.dueDate!.day).isAtSameMomentAs(today);
+        final isSchedToday = task.scheduledDate != null && DateTime(task.scheduledDate!.year, task.scheduledDate!.month, task.scheduledDate!.day).isAtSameMomentAs(today);
+        return isDueToday || isSchedToday;
+      } else if (_selectedFilter == 'upcoming') {
+        if (task.status == TaskStatus.completed) return false;
+        if (task.dueDate == null) return false;
+        final due = DateTime(task.dueDate!.year, task.dueDate!.month, task.dueDate!.day);
+        return due.isAfter(today);
+      } else if (_selectedFilter == 'overdue') {
+        if (task.status == TaskStatus.completed) return false;
+        if (task.dueDate == null) return false;
+        final due = DateTime(task.dueDate!.year, task.dueDate!.month, task.dueDate!.day);
+        return due.isBefore(today);
+      } else if (_selectedFilter == 'follow_ups') {
+        return task.type == TaskType.followUp && task.status != TaskStatus.completed;
+      } else if (_selectedFilter == 'waiting') {
+        return task.status == TaskStatus.waiting;
+      } else if (_selectedFilter == 'scheduled') {
+        return task.scheduledDate != null && task.status != TaskStatus.completed;
       }
       return true;
     }).toList();
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.task_alt,
-            size: 64,
-            color: Colors.white.withValues(alpha: 0.2),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'No tasks yet',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Tap + to create your first task',
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.white54,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TaskCard extends StatelessWidget {
-  final Task task;
-  
-  const _TaskCard({required this.task});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF12121A),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        title: Text(
-          task.title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (task.tags.isNotEmpty || task.deferredCount > 0 ||
-                task.quoteStatus != QuoteStatus.none ||
-                task.repeat != RepeatRule.none)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (task.repeat != RepeatRule.none)
-                      _chip(
-                        icon: Icons.repeat,
-                        color: const Color(0xFF9D4EDD),
-                        text: task.repeat.name,
-                      ),
-                    if (task.tags.isNotEmpty)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.folder_outlined, size: 14, color: Color(0xFF9D4EDD)),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              task.tags.first,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFF9D4EDD),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    if (task.deferredCount > 0)
-                      _chip(
-                        icon: Icons.snooze,
-                        color: Colors.orangeAccent,
-                        text: 'deferred ×${task.deferredCount}',
-                      ),
-                    if (task.quoteStatus != QuoteStatus.none &&
-                        task.clientName != null &&
-                        task.clientName!.isNotEmpty)
-                      _chip(
-                        icon: _quoteIcon(task.quoteStatus),
-                        color: _quoteColor(task.quoteStatus),
-                        text: task.clientName!,
-                      ),
-                  ],
-                ),
-              ),
-            if (task.description != null && task.description!.isNotEmpty)
-              Text(
-                task.description!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70),
-              ),
-          ],
-        ),
-        onTap: () => context.push('/tasks/${task.id}'),
-        ),
-      ),
-    );
-  }
-
-  Widget _chip({required IconData icon, required Color color, required String text}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  IconData _quoteIcon(QuoteStatus status) {
-    switch (status) {
-      case QuoteStatus.draft: return Icons.edit_note;
-      case QuoteStatus.sent: return Icons.send_outlined;
-      case QuoteStatus.followUp: return Icons.schedule;
-      case QuoteStatus.won: return Icons.check_circle_outline;
-      case QuoteStatus.lost: return Icons.cancel_outlined;
-      case QuoteStatus.none: return Icons.request_quote;
-    }
-  }
-
-  Color _quoteColor(QuoteStatus status) {
-    switch (status) {
-      case QuoteStatus.won: return Colors.green;
-      case QuoteStatus.lost: return Colors.redAccent;
-      case QuoteStatus.sent: return const Color(0xFF9D4EDD);
-      case QuoteStatus.followUp: return Colors.orangeAccent;
-      case QuoteStatus.draft: return Colors.lightBlueAccent;
-      case QuoteStatus.none: return Colors.white54;
-    }
   }
 }

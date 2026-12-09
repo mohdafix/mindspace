@@ -44,3 +44,13 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 *.hprof
+
+# Firebase
+functions/node_modules/
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+
+# Firebase config that may contain keys (keep out of version control)
+**/google-services.json
+**/GoogleService-Info.plist

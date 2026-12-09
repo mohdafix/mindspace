@@ -10,6 +10,8 @@ class HomeData {
   final int todayCount;
   final int quoteCount;
   final int deferredTotal;
+  final int completedToday;
+  final int totalToday;
   final List<Task> followUpTasks;
 
   const HomeData({
@@ -20,6 +22,8 @@ class HomeData {
     this.todayCount = 0,
     this.quoteCount = 0,
     this.deferredTotal = 0,
+    this.completedToday = 0,
+    this.totalToday = 0,
     this.followUpTasks = const [],
   });
 
@@ -29,8 +33,17 @@ class HomeData {
 
     bool isActive(Task t) =>
         t.status != TaskStatus.completed && t.status != TaskStatus.cancelled;
+        
+    bool isDueToday(Task t) =>
+        t.dueDate != null &&
+        DateTime(t.dueDate!.year, t.dueDate!.month, t.dueDate!.day).isAtSameMomentAs(today);
 
     final active = tasks.where(isActive).toList();
+    
+    // Gamification metrics
+    final tasksDueToday = tasks.where(isDueToday).toList();
+    final totalTodayCount = tasksDueToday.length;
+    final completedTodayCount = tasksDueToday.where((t) => t.status == TaskStatus.completed).length;
 
     final followUps = active
         .where((t) => t.type == TaskType.followUp || t.status == TaskStatus.waiting)
@@ -50,18 +63,15 @@ class HomeData {
           .where((t) =>
               t.priority == TaskPriority.high || t.priority == TaskPriority.urgent)
           .length,
-      todayCount: active
-          .where((t) =>
-              t.dueDate != null &&
-              DateTime(t.dueDate!.year, t.dueDate!.month, t.dueDate!.day)
-                  .isAtSameMomentAs(today))
-          .length,
+      todayCount: active.where(isDueToday).length,
       quoteCount: active
           .where((t) =>
               t.quoteStatus == QuoteStatus.sent ||
               t.quoteStatus == QuoteStatus.followUp)
           .length,
       deferredTotal: active.fold<int>(0, (sum, t) => sum + t.deferredCount),
+      completedToday: completedTodayCount,
+      totalToday: totalTodayCount,
       followUpTasks: followUps,
     );
   }

@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mindspace/features/tasks/providers/task_provider.dart';
-import 'package:mindspace/features/mind/providers/mind_provider.dart';
 
 class MainLayout extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
@@ -90,12 +88,100 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
     );
   }
 
+  Widget _buildSidebar(ThemeData theme) {
+    return Container(
+      width: 80,
+      decoration: BoxDecoration(
+        color: theme.scaffoldBackgroundColor,
+        border: Border(
+          right: BorderSide(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+          ),
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _NavIcon(
+            icon: Icons.home_rounded,
+            isSelected: widget.navigationShell.currentIndex == 0,
+            onTap: () => _onItemTapped(0),
+          ),
+          const SizedBox(height: 24),
+          _NavIcon(
+            icon: Icons.folder_open_rounded,
+            isSelected: widget.navigationShell.currentIndex == 1,
+            onTap: () => _onItemTapped(1),
+          ),
+          const SizedBox(height: 32),
+          GestureDetector(
+            onTap: () {
+              HapticFeedback.mediumImpact();
+              context.push('/assistant');
+            },
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.colorScheme.primary,
+                boxShadow: [
+                  BoxShadow(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.auto_awesome, color: Colors.white, size: 24),
+            ),
+          ),
+          const SizedBox(height: 32),
+          _NavIcon(
+            icon: Icons.check_circle_outline,
+            isSelected: widget.navigationShell.currentIndex == 2,
+            onTap: () => _onItemTapped(2),
+          ),
+          const SizedBox(height: 24),
+          _NavIcon(
+            icon: Icons.calendar_today_rounded,
+            isSelected: widget.navigationShell.currentIndex == 3,
+            onTap: () => _onItemTapped(3),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final size = MediaQuery.of(context).size;
     final isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
-    final todayCount = ref.watch(todayTasksProvider).valueOrNull?.length ?? 0;
-    final memoryCount = ref.watch(memoriesProvider).valueOrNull?.length ?? 0;
+    
+    final isWideScreen = size.width >= 800;
+
+    if (isWideScreen) {
+      return Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        resizeToAvoidBottomInset: true,
+        body: Row(
+          children: [
+            _buildSidebar(theme),
+            Expanded(
+              child: ClipRect(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1000),
+                    child: widget.navigationShell,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -117,56 +203,53 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
                 child: Container(
                   height: 64,
                   decoration: BoxDecoration(
-                    color: theme.scaffoldBackgroundColor.withOpacity(0.7),
+                    color: theme.scaffoldBackgroundColor.withValues(alpha: 0.7),
                   ),
-                  child: NavigationBar(
-                    height: 64,
-                    elevation: 0,
-                    backgroundColor: Colors.transparent,
-                    indicatorColor: theme.colorScheme.primary.withOpacity(0.2),
-                    selectedIndex: widget.navigationShell.currentIndex,
-                    onDestinationSelected: _onItemTapped,
-                    destinations: [
-                      const NavigationDestination(
-                        icon: Icon(Icons.home_outlined),
-                        selectedIcon: Icon(Icons.home),
-                        label: 'Home',
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _NavIcon(
+                        icon: Icons.home_rounded,
+                        isSelected: widget.navigationShell.currentIndex == 0,
+                        onTap: () => _onItemTapped(0),
                       ),
-                      NavigationDestination(
-                        icon: Badge.count(
-                          count: todayCount,
-                          isLabelVisible: todayCount > 0,
-                          child: const Icon(Icons.task_alt_outlined),
-                        ),
-                        selectedIcon: Badge.count(
-                          count: todayCount,
-                          isLabelVisible: todayCount > 0,
-                          child: const Icon(Icons.task_alt),
-                        ),
-                        label: 'Tasks',
+                      _NavIcon(
+                        icon: Icons.folder_open_rounded,
+                        isSelected: widget.navigationShell.currentIndex == 1,
+                        onTap: () => _onItemTapped(1),
                       ),
-                      const NavigationDestination(
-                        icon: Icon(Icons.calendar_month_outlined),
-                        selectedIcon: Icon(Icons.calendar_month),
-                        label: 'Calendar',
-                      ),
-                      NavigationDestination(
-                        icon: Badge.count(
-                          count: memoryCount,
-                          isLabelVisible: memoryCount > 0,
-                          child: const Icon(Icons.psychology_outlined),
+                      // The central FAB
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.mediumImpact();
+                          context.push('/assistant');
+                        },
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: theme.colorScheme.primary,
+                            boxShadow: [
+                              BoxShadow(
+                                color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.auto_awesome, color: Colors.white, size: 24),
                         ),
-                        selectedIcon: Badge.count(
-                          count: memoryCount,
-                          isLabelVisible: memoryCount > 0,
-                          child: const Icon(Icons.psychology),
-                        ),
-                        label: 'Mind',
                       ),
-                      const NavigationDestination(
-                        icon: Icon(Icons.more_horiz),
-                        selectedIcon: Icon(Icons.more_horiz),
-                        label: 'More',
+                      _NavIcon(
+                        icon: Icons.check_circle_outline,
+                        isSelected: widget.navigationShell.currentIndex == 2,
+                        onTap: () => _onItemTapped(2),
+                      ),
+                      _NavIcon(
+                        icon: Icons.calendar_today_rounded,
+                        isSelected: widget.navigationShell.currentIndex == 3,
+                        onTap: () => _onItemTapped(3),
                       ),
                     ],
                   ),
@@ -175,6 +258,37 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _NavIcon extends StatelessWidget {
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _NavIcon({
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = isSelected 
+        ? theme.colorScheme.primary 
+        : theme.colorScheme.onSurface.withValues(alpha: 0.5);
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 48,
+        height: 48,
+        alignment: Alignment.center,
+        child: Icon(icon, color: color, size: 26),
       ),
     );
   }

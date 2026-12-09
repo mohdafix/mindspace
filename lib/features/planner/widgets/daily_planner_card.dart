@@ -42,9 +42,9 @@ class DailyPlannerCard extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF12121A),
+        color: theme.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF9D4EDD).withOpacity(0.3)),
+        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,10 +54,10 @@ class DailyPlannerCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF9D4EDD).withOpacity(0.2),
+                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.auto_awesome, color: Color(0xFF9D4EDD), size: 20),
+                child: Icon(Icons.auto_awesome, color: theme.colorScheme.primary, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -65,7 +65,7 @@ class DailyPlannerCard extends ConsumerWidget {
                   isEvening ? 'AI Day Review' : 'AI Daily Planner',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -76,7 +76,7 @@ class DailyPlannerCard extends ConsumerWidget {
             isEvening
                 ? 'Summarise today and see what to focus on tomorrow.'
                 : 'Let AI organise your day by priority, type, and time.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white54),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           if (!isEvening) ...[
             const SizedBox(height: 16),
@@ -105,10 +105,10 @@ class DailyPlannerCard extends ConsumerWidget {
                 dense: true,
                 value: notifier.includeMemories,
                 onChanged: (v) => notifier.setIncludeMemories(v),
-                activeTrackColor: const Color(0xFF9D4EDD),
-                title: const Text(
+                activeTrackColor: theme.colorScheme.primary,
+                title: Text(
                   'Include memories for context',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                  style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 14),
                 ),
               ),
             ),
@@ -117,17 +117,17 @@ class DailyPlannerCard extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: planState.isLoading
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Center(
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF9D4EDD)),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.primary),
                     ),
                   )
                 : ElevatedButton(
                     onPressed: () => _generate(context, ref, review: isEvening),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF9D4EDD),
-                      foregroundColor: Colors.white,
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: theme.colorScheme.onPrimary,
                       minimumSize: const Size(double.infinity, 48),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
@@ -158,6 +158,7 @@ class _ModeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Expanded(
       child: InkWell(
         onTap: onTap,
@@ -165,16 +166,16 @@ class _ModeChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF9D4EDD).withOpacity(0.18) : Colors.white.withOpacity(0.05),
+            color: selected ? theme.colorScheme.primary.withValues(alpha: 0.18) : theme.colorScheme.onSurface.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? const Color(0xFF9D4EDD) : Colors.white24,
+              color: selected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
             ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: selected ? const Color(0xFF9D4EDD) : Colors.white54),
+              Icon(icon, size: 16, color: selected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -182,7 +183,7 @@ class _ModeChip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: selected ? Colors.white : Colors.white54,
+                    color: selected ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
                     fontSize: 12,
                     fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                   ),
