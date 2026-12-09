@@ -1,7 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mindspace/core/assistant/tools/tool.dart';
 import 'package:mindspace/core/models/project_model.dart';
-import 'package:mindspace/core/models/tracker_model.dart';
 import 'package:mindspace/features/projects/repositories/project_repository.dart';
 import 'package:mindspace/features/projects/repositories/tracker_repository.dart';
 
@@ -12,10 +10,8 @@ class GetProjectStatusTool implements AssistantTool {
   final TrackerRepository _trackerRepo;
 
   GetProjectStatusTool(
-      {required ProjectRepository projectRepo,
-      required TrackerRepository trackerRepo})
-      : _projectRepo = projectRepo,
-        _trackerRepo = trackerRepo;
+      {required this._projectRepo,
+      required this._trackerRepo});
 
   @override
   String get name => 'get_project_status';

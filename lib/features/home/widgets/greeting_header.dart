@@ -110,7 +110,7 @@ class GreetingHeader extends StatelessWidget {
                 ],
               ),
             ),
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ).animate().fade(duration: 400.ms).slideX(begin: -0.05, duration: 400.ms, curve: Curves.easeOutQuad),
     );

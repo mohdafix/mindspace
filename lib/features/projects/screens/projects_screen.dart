@@ -4,8 +4,6 @@ import 'package:mindspace/core/theme/app_colors.dart';
 import 'package:mindspace/features/projects/providers/project_provider.dart';
 import 'package:mindspace/core/widgets/empty_state.dart' as empty;
 import 'package:mindspace/features/projects/screens/project_detail_screen.dart';
-import 'package:mindspace/features/auth/auth_provider.dart';
-import 'package:mindspace/features/projects/screens/create_project_screen.dart';
 import 'package:go_router/go_router.dart';
 
 class ProjectsScreen extends ConsumerWidget {

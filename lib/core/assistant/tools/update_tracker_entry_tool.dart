@@ -10,10 +10,9 @@ class UpdateTrackerEntryTool implements AssistantTool {
   final TrackerEntryRepository _entryRepo;
 
   UpdateTrackerEntryTool({
-    required AiSessionRepository sessionRepo,
-    required TrackerEntryRepository entryRepo,
-  })  : _sessionRepo = sessionRepo,
-        _entryRepo = entryRepo;
+    required this._sessionRepo,
+    required this._entryRepo,
+  });
 
   @override
   String get name => 'update_tracker_entry';

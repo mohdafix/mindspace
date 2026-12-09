@@ -140,7 +140,7 @@ class _EntryEditSheetState extends ConsumerState<EntryEditSheet> {
               value: _isDone,
               onChanged: (v) => setState(() => _isDone = v),
               title: const Text('Completed', style: TextStyle(color: Colors.white)),
-              activeColor: AppColors.primaryPurple,
+              activeThumbColor: AppColors.primaryPurple,
               contentPadding: EdgeInsets.zero,
             ),
           ] else if (widget.tracker.format == 'status_list' ||
@@ -232,7 +232,7 @@ class _TableFieldRow extends StatelessWidget {
         value: value == true,
         onChanged: onChanged,
         title: Text(column.label, style: const TextStyle(color: Colors.white, fontSize: 14)),
-        activeColor: AppColors.primaryPurple,
+        activeThumbColor: AppColors.primaryPurple,
         contentPadding: EdgeInsets.zero,
         dense: true,
       );

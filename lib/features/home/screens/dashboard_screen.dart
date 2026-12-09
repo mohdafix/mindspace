@@ -6,8 +6,8 @@ import 'package:mindspace/features/tasks/providers/task_provider.dart';
 import 'package:mindspace/features/auth/auth_provider.dart';
 import 'package:mindspace/features/tasks/screens/task_detail_screen.dart';
 import 'package:mindspace/features/tasks/screens/tasks_screen.dart';
-import 'package:mindspace/features/home/screens/home_customize_screen.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -67,16 +67,16 @@ class DashboardScreen extends ConsumerWidget {
                         const Spacer(),
                         InkWell(
                           onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const HomeCustomizeScreen(),
-                              ),
-                            );
+                            HapticFeedback.selectionClick();
+                            context.push('/settings');
                           },
-                          child: const Icon(
-                            Icons.more_vert,
-                            color: AppColors.darkTextSecondary,
+                          borderRadius: BorderRadius.circular(20),
+                          child: const Padding(
+                            padding: EdgeInsets.all(4),
+                            child: Icon(
+                              Icons.settings_outlined,
+                              color: AppColors.darkTextSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -111,6 +111,37 @@ class DashboardScreen extends ConsumerWidget {
                             label: 'Overdue',
                             color: AppColors.error,
                             filterId: 'overdue',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _QuickViewCard(
+                            icon: Icons.grid_view_rounded,
+                            label: 'Matrix',
+                            color: AppColors.primaryPurpleLight,
+                            route: '/matrix',
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _QuickViewCard(
+                            icon: Icons.insights_rounded,
+                            label: 'Insights',
+                            color: AppColors.accentBlue,
+                            route: '/insights',
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _QuickViewCard(
+                            icon: Icons.psychology_rounded,
+                            label: 'Mind',
+                            color: AppColors.success,
+                            route: '/mind',
                           ),
                         ),
                       ],
@@ -277,6 +308,52 @@ class DashboardScreen extends ConsumerWidget {
                     const SizedBox(height: 100),
                   ],
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickViewCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final String route;
+
+  const _QuickViewCard({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.route,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        context.push(route);
+      },
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+        decoration: BoxDecoration(
+          color: AppColors.darkSurfaceLight,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 24),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
               ),
             ),
           ],

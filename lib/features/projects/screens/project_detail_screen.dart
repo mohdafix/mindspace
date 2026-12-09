@@ -12,11 +12,9 @@ import 'package:mindspace/features/tasks/providers/task_provider.dart';
 import 'package:mindspace/core/widgets/task_card.dart';
 import 'package:mindspace/features/tasks/screens/task_detail_screen.dart';
 import 'package:mindspace/features/tasks/screens/create_task_screen.dart';
-import 'package:mindspace/features/projects/screens/project_flow_editor_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mindspace/features/projects/screens/add_tracker_sheet.dart';
 import 'package:mindspace/features/projects/screens/entry_edit_sheet.dart';
-import 'package:mindspace/features/projects/repositories/project_repository.dart';
 
 class ProjectDetailScreen extends ConsumerWidget {
   final Project project;
@@ -162,7 +160,7 @@ class ProjectDetailScreen extends ConsumerWidget {
                 );
               },
               loading: () => const SliverToBoxAdapter(child: SizedBox()),
-              error: (_, __) => const SliverToBoxAdapter(child: SizedBox()),
+              error: (_, _) => const SliverToBoxAdapter(child: SizedBox()),
             ),
 
             // Project Flow
@@ -200,7 +198,7 @@ class ProjectDetailScreen extends ConsumerWidget {
                 loading: () => const Padding(
                     padding: EdgeInsets.all(16),
                     child: LinearProgressIndicator()),
-                error: (_, __) => const SizedBox(),
+                error: (_, _) => const SizedBox(),
               ),
             ),
 
@@ -421,7 +419,7 @@ class _FlowRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: stages.length,
-        separatorBuilder: (_, __) => const Center(
+        separatorBuilder: (_, _) => const Center(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 4),
             child: Icon(Icons.arrow_forward_ios,

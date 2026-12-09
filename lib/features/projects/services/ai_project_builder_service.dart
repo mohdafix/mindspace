@@ -22,18 +22,13 @@ class AiProjectBuilderService {
   final TrackerEntryRepository _entryRepo;
 
   AiProjectBuilderService({
-    required AiEngine aiEngine,
-    required AiSessionRepository sessionRepo,
-    required ProjectRepository projectRepo,
-    required ProjectFlowRepository flowRepo,
-    required TrackerRepository trackerRepo,
-    required TrackerEntryRepository entryRepo,
-  })  : _aiEngine = aiEngine,
-        _sessionRepo = sessionRepo,
-        _projectRepo = projectRepo,
-        _flowRepo = flowRepo,
-        _trackerRepo = trackerRepo,
-        _entryRepo = entryRepo;
+    required this._aiEngine,
+    required this._sessionRepo,
+    required this._projectRepo,
+    required this._flowRepo,
+    required this._trackerRepo,
+    required this._entryRepo,
+  });
 
   // ──────────────────────────────────────────────────────────────────────────
   // Step 1: Extract document information

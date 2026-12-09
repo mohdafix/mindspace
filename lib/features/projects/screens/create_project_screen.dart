@@ -4,7 +4,6 @@ import 'package:mindspace/core/models/project_model.dart';
 import 'package:mindspace/core/theme/app_colors.dart';
 import 'package:mindspace/features/auth/auth_provider.dart';
 import 'package:mindspace/features/projects/providers/project_provider.dart';
-import 'package:mindspace/features/projects/screens/ai_project_builder_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// Full-page screen for creating a new project.

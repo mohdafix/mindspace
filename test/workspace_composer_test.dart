@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindspace/core/assistant/context_engine.dart';
-import 'package:mindspace/core/assistant/intent.dart';
 import 'package:mindspace/core/assistant/orchestrator.dart';
 import 'package:mindspace/core/assistant/tools/tool.dart';
 import 'package:mindspace/core/assistant/workspace.dart';

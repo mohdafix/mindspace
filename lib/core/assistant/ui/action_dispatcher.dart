@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mindspace/core/assistant/workspace.dart';
 import 'package:mindspace/features/tasks/providers/task_provider.dart';
 import 'package:mindspace/features/lists/providers/list_provider.dart';
 import 'package:mindspace/features/auth/auth_provider.dart';

@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mindspace/core/services/firestore_service.dart';
 import 'package:mindspace/features/lists/models/list_model.dart';
 import 'package:uuid/uuid.dart';

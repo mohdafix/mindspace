@@ -26,7 +26,7 @@ class MemoryCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: categoryData.color.withOpacity(0.15),
+              color: categoryData.color.withValues(alpha: 0.15),
             ),
             child: Icon(
               categoryData.icon,

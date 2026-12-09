@@ -6,7 +6,6 @@ import 'package:mindspace/core/assistant/context_engine.dart';
 import 'package:mindspace/core/assistant/orchestrator.dart';
 import 'package:mindspace/core/assistant/tools/tool_registry.dart';
 import 'package:mindspace/core/assistant/workspace_composer.dart';
-import 'package:mindspace/core/assistant/intent.dart';
 
 class FakeAiEngine implements AiEngine {
   AiEngineRequest? lastRequest;

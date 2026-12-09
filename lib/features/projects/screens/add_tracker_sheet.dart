@@ -19,8 +19,8 @@ class _AddTrackerSheetState extends ConsumerState<AddTrackerSheet> {
   final _nameController = TextEditingController();
   final _descController = TextEditingController();
   String _format = 'checklist';
-  List<String> _statusOptions = ['Not Started', 'In Progress', 'Done'];
-  List<TrackerColumn> _columns = [];
+  final List<String> _statusOptions = ['Not Started', 'In Progress', 'Done'];
+  final List<TrackerColumn> _columns = [];
   bool _saving = false;
 
   final List<({String value, String label, String icon})> _formats = [

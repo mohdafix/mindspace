@@ -1,5 +1,4 @@
 import 'package:mindspace/core/assistant/tools/tool.dart';
-import 'package:mindspace/core/models/memory_model.dart';
 import 'package:mindspace/features/mind/repositories/mind_repository.dart';
 
 /// Tool: search_memories

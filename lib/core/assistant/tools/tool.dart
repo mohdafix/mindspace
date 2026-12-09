@@ -36,7 +36,7 @@ class ToolSuccess extends ToolResult {
     'entityType': entityType,
     if (entityId != null) 'entityId': entityId,
     'message': message,
-    if (data != null) ...data!,
+    ...?data,
   };
 }
 

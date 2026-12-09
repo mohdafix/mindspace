@@ -335,8 +335,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ...tasks.map((t) {
             final h = t.startTime!.hour;
             final m = t.startTime!.minute;
-            if (h < startHour || h > endHour)
+            if (h < startHour || h > endHour) {
               return const SizedBox.shrink(); // Out of bounds
+            }
 
             final topOffset =
                 ((h - startHour) * hourHeight) + ((m / 60) * hourHeight);

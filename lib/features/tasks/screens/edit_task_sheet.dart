@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindspace/core/models/task_model.dart';
 import 'package:mindspace/features/tasks/providers/task_provider.dart';
-import 'package:mindspace/core/theme/app_colors.dart';
 import 'package:mindspace/features/auth/auth_provider.dart';
 
 class EditTaskSheet extends ConsumerStatefulWidget {

@@ -24,6 +24,8 @@ import 'package:mindspace/features/projects/screens/projects_screen.dart';
 import 'package:mindspace/features/projects/screens/create_project_screen.dart';
 import 'package:mindspace/features/projects/screens/project_flow_editor_screen.dart';
 import 'package:mindspace/features/projects/screens/ai_project_builder_screen.dart';
+import 'package:mindspace/features/matrix/screens/matrix_screen.dart';
+import 'package:mindspace/features/insights/screens/insights_screen.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -64,6 +66,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/work-pipeline',
         parentNavigatorKey: rootNavigatorKey,
         builder: (_, _) => const WorkPipelineScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const MoreScreen(),
+      ),
+      GoRoute(
+        path: '/mind',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const MindScreen(),
+      ),
+      GoRoute(
+        path: '/matrix',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const MatrixScreen(),
+      ),
+      GoRoute(
+        path: '/insights',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, _) => const InsightsScreen(),
       ),
 
       // Main app with bottom navigation

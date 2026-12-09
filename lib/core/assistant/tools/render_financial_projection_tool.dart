@@ -1,5 +1,4 @@
 import 'package:mindspace/core/assistant/tools/tool.dart';
-import 'package:mindspace/core/assistant/workspace.dart';
 
 class RenderFinancialProjectionTool implements AssistantTool {
   @override

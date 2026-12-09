@@ -21,11 +21,18 @@ class InsightsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.auto_graph, color: AppColors.primaryPurpleLight, size: 28),
-                  SizedBox(width: 12),
-                  Text(
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  const SizedBox(width: 12),
+                  const Icon(Icons.auto_graph, color: AppColors.primaryPurpleLight, size: 28),
+                  const SizedBox(width: 12),
+                  const Text(
                     'Insights',
                     style: TextStyle(
                       color: Colors.white,

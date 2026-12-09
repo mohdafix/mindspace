@@ -7,10 +7,9 @@ class BriefingEngine {
   final ContextEngine _contextEngine;
 
   BriefingEngine({
-    required AiEngine aiEngine,
-    required ContextEngine contextEngine,
-  })  : _aiEngine = aiEngine,
-        _contextEngine = contextEngine;
+    required this._aiEngine,
+    required this._contextEngine,
+  });
 
   /// Generates a fresh, conversational daily briefing.
   Future<String> generateBriefing() async {

@@ -2,6 +2,38 @@
 
 Last updated: 2026-09-12 · Current state: functional MVP, `flutter analyze` clean (only pre-existing info lints), all 4 widget tests pass. Developer builds the release APK manually.
 
+---
+
+## 0. UPDATE — 2026-12 (new "OS" architecture + navigation wiring)
+
+The app grew well beyond the September MVP. This section supersedes anything below it that conflicts; §1–§12 still describe the task/memory/AI fundamentals, which remain accurate.
+
+**What's new since September**
+- **AI Assistant ("OS") layer** under `lib/core/assistant/`: an `Orchestrator` + `AiEngine` that calls a **Firebase Cloud Function** (`functions/index.js`, `processAiRequest`) which holds the OpenAI key as a server-side secret. The old client-side OpenRouter key flow (§7) is superseded for the assistant; the key no longer lives in `shared_preferences`. Tools live in `lib/core/assistant/tools/` and render interactive UI via `lib/core/assistant/ui/`.
+- **New features**: Eisenhower **Matrix** (`features/matrix`), **Insights** (`features/insights`), **Projects + flows + trackers** (`features/projects`), **Lists** (`features/lists`), **Work Pipeline** (`features/work`). Dashboard replaces the old reorderable Home (`features/home/screens/dashboard_screen.dart`).
+- **Task model additions**: `scheduledDate`, `startTime`, `manualQuadrant` (renamed from `eisenhowerQuadrant`, legacy key still read). `effectiveQuadrant` getter returns the manual override or derives from priority/dueDate. `copyWith(clearManualQuadrant: true)` resets to automatic. `TaskRepository.updateTask` clears these via `FieldValue.delete()`.
+
+**Navigation (current)** — `router/app_router.dart` + `core/widgets/main_layout.dart`
+- Bottom nav / sidebar (5 slots): **Home** (dashboard), **Projects**, center **Assistant** FAB (`/assistant`), **Tasks**, **Planner** (calendar).
+- Pushed routes reached from the Dashboard: **Settings** (`/settings` → `MoreScreen`, header gear icon — this is where sign-out + theme + AI provider live), **Matrix** (`/matrix`), **Insights** (`/insights`), **Mind** (`/mind`). All four have a back button. Also `/work-pipeline`, `/plan/review`, `/settings/home`.
+- NOTE: Matrix / Insights / Mind / Settings were previously built but **orphaned** (no route, unreachable). They are now wired in via Dashboard "Quick views" cards + the Settings gear. If you add another standalone view, add a route here and a Dashboard entry point, or it will be unreachable.
+
+**Making the AI actually work (required one-time ops)**
+The assistant/briefing do nothing until the Cloud Function is deployed with a key. Firebase project id: `mindspace-9974f`.
+```bash
+# 1. Firebase must be on the Blaze (pay-as-you-go) plan — v2 functions require it.
+# 2. Set the OpenAI key as a Functions secret:
+firebase functions:secrets:set OPENAI_API_KEY   # paste your sk-... key when prompted
+# 3. Install deps and deploy:
+cd functions && npm install && cd ..
+firebase deploy --only functions
+```
+The client posts to `https://us-central1-mindspace-9974f.cloudfunctions.net/processAiRequest` with the Firebase ID token as a Bearer header; the function validates auth, calls OpenAI (`gpt-4o-mini` default), and returns text or tool calls. Client (`ai_engine.dart`) and function (`index.js`) share one contract: `{data:{...}}` request, `{result:{type,text|calls}}` response — keep them in sync if you change either.
+
+**Health as of this update**: `flutter analyze` → no errors (9 pre-existing cosmetic warnings/infos); `flutter test` → 23/23 pass. `functions/node_modules` and `.firebase/` are now gitignored.
+
+---
+
 See the companion file `HANDOVER-AI.md` for the AI-knowledge map if you created one; otherwise read this document in full before changing code.
 
 ---

@@ -56,14 +56,11 @@ class AssistantOrchestrator {
   final WorkspaceComposer _composer;
 
   AssistantOrchestrator({
-    required AiEngine engine,
-    required ContextEngine contextEngine,
-    required ToolRegistry toolRegistry,
-    required WorkspaceComposer composer,
-  })  : _engine = engine,
-        _contextEngine = contextEngine,
-        _toolRegistry = toolRegistry,
-        _composer = composer;
+    required this._engine,
+    required this._contextEngine,
+    required this._toolRegistry,
+    required this._composer,
+  });
 
   /// The system prompt persona for the assistant.
   static const _persona = '''

@@ -741,7 +741,7 @@ class _CreateTaskScreenState extends ConsumerState<CreateTaskScreen> {
           if (name == null || name.isEmpty) return;
           final repo = ref.read(projectRepositoryProvider);
           final project = await repo.createProject(userId, name);
-          if (project != null && mounted) {
+          if (mounted) {
             ref.invalidate(projectsProvider);
             setState(() {
               _projectId = project.id;
